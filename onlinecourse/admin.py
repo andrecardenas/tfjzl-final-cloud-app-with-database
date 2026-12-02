@@ -29,8 +29,8 @@ class CourseAdmin(admin.ModelAdmin):
 
 class QuestionAdmin(admin.ModelAdmin):
     inlines = [ChoiceInline]
-    list_display = ['question_text', 'grade', 'course']
-    search_fields = ['question_text']
+    list_display = ['content', 'grade', 'course']
+    search_fields = ['content']
 
 
 class LessonAdmin(admin.ModelAdmin):
