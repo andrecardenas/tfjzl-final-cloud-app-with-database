@@ -118,7 +118,7 @@ def submit(request, course_id):
     choices = extract_answers(request)
     submission.choices.set(choices)
     submission_id = submission.id
-    return HttpResponseRedirect(reverse(viewname='onlinecourse:exam_result', args=(course_id, submission_id,)))
+    return HttpResponseRedirect(reverse(viewname='onlinecourse:show_exam_result', args=(course_id, submission_id,)))
 
 
 # An example method to collect the selected choices from the exam form from the request object
@@ -147,9 +147,13 @@ def show_exam_result(request, course_id, submission_id):
 
     total_score = 0
     possible_score = 0
-    for question in course.question_set.all():
+    questions = course.question_set.all()  # all questions related to the course
+    for question in questions:
         possible_score += question.grade
-        if question.is_get_score(selected_ids):
+        correct_choices = question.choice_set.filter(is_correct=True)  # all correct choices for the question
+        selected_choices = choices.filter(question=question)  # the learner's selected choices for the question
+        # add the question's grade only if exactly the correct choices are selected
+        if set(correct_choices) == set(selected_choices):
             total_score += question.grade
 
     grade = round(total_score * 100 / possible_score) if possible_score else 0
